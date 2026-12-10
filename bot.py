@@ -1,4 +1,5 @@
 import io
+import json
 import random
 import re
 from pathlib import Path
@@ -7,9 +8,23 @@ import telebot
 from PIL import Image, ImageDraw, ImageFont
 from telebot import types
 
-from config import BOT_TOKEN
+from config import BOT_TOKEN, MINIAPP_URL
 
 bot = telebot.TeleBot(BOT_TOKEN)
+
+HELP_TEXT = (
+    "/start — знайомство і правила\n"
+    "/help — ця підказка\n"
+    "/app — відкрити екран цього бота\n"
+    "/quest — маленьке професійне завдання\n"
+    "/inventory — три сильні сторони з твого набору\n"
+    "/advice — коротка підтримка щодо вибору справи\n"
+    "/spark — іскра професії на сьогодні\n"
+    "/riddle — загадка про професії\n"
+    "/dice — кубик кар'єри\n"
+    "/bag — переглянути свій набір (альтернативна команда)\n"
+    "/gift — отримати привітання з подарунком"
+)
 
 
 def display_name(user):
@@ -973,17 +988,8 @@ def go_next(chat_id, skipped):
 def help_text(name):
     return (
         f"{name}, я інструктор з професій. Ось команди, які оживляють розмову:\n\n"
-        "/start — знайомство і правила\n"
-        "/help — ця підказка\n"
-        "/quest — маленьке професійне завдання\n"
-        "/inventory — три сильні сторони з твого набору\n"
-        "/advice — коротка підтримка щодо вибору справи\n"
-        "/spark — іскра професії на сьогодні\n\n"
-        "Можеш також написати, як ти себе почуваєш, або натиснути «Почати»."
-        "/riddle — загадка про професії\n"
-        "/dice — кубик кар'єри\n\n"
-        "/bag — переглянути свій набір (альтернативна команда)\n"
-        "/gift — отримати привітання з подарунком\n"
+        f"{HELP_TEXT}\n\n"
+        "Можеш також написати, як ти себе почуваєш, або натиснути «Почати». "
     )
 
 
@@ -1015,6 +1021,38 @@ def handle_quest(message):
     bot.send_message(
         message.chat.id,
         f"{name}, ось завдання від інструктора з професій:\n{task}",
+    )
+
+
+@bot.message_handler(content_types=["web_app_data"])
+def handle_web_app_data(message):
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except (TypeError, ValueError):
+        bot.send_message(message.chat.id, "Не вдалося прочитати квест із Mini App. Спробуй надіслати його ще раз.")
+        return
+
+    if not isinstance(payload, dict) or payload.get("type") != "quest":
+        bot.send_message(message.chat.id, "Mini App надіслав невідомі дані.")
+        return
+
+    title = payload.get("title")
+    task = payload.get("text")
+    if (
+        not isinstance(title, str)
+        or not title.strip()
+        or len(title) > 100
+        or not isinstance(task, str)
+        or not task.strip()
+        or len(task) > 1000
+    ):
+        bot.send_message(message.chat.id, "У квесті бракує назви або опис задовгий.")
+        return
+
+    bot.send_message(
+        message.chat.id,
+        f"Ось квест із Mini App, {display_name(message.from_user)}:\n\n"
+        f"🎯 {title.strip()}\n\n{task.strip()}",
     )
 
 
@@ -1053,6 +1091,26 @@ def handle_help(message):
         message.chat.id,
         help_text(display_name(message.from_user)),
         reply_markup=menu_keyboard(),
+    )
+
+
+@bot.message_handler(commands=["app"])
+def handle_app(message):
+    web_app = types.WebAppInfo(url=MINIAPP_URL)
+    keyboard = types.ReplyKeyboardMarkup(
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+    keyboard.add(
+        types.KeyboardButton(
+            text="Відкрити екран цього бота🗺️",
+            web_app=web_app,
+        )
+    )
+    bot.send_message(
+        message.chat.id,
+        "Відкрий екран бота:",
+        reply_markup=keyboard,
     )
 
 

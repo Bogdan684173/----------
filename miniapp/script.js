@@ -124,6 +124,7 @@ if (floatingAvatar) {
 
 const questText = document.getElementById("quest-text");
 const questButton = document.getElementById("quest-button");
+const sendQuestButton = document.getElementById("send-quest-button");
 
 const inventoryButton = document.getElementById("inventory-button");
 const inventoryList = document.getElementById("inventory-list");
@@ -644,7 +645,37 @@ if (questButton) {
 
         }
 
+        if (sendQuestButton) {
+
+            sendQuestButton.disabled = false;
+
+        }
+
         saveProgress();
+
+    });
+
+}
+
+
+if (sendQuestButton) {
+
+    sendQuestButton.addEventListener("click", function() {
+
+        if (!currentQuest) {
+            return;
+        }
+
+        if (!tg || typeof tg.sendData !== "function") {
+            alert("Відкрий Mini App через команду /app у Telegram, щоб надіслати квест боту.");
+            return;
+        }
+
+        tg.sendData(JSON.stringify({
+            type: "quest",
+            title: currentQuest.title,
+            text: currentQuest.text
+        }));
 
     });
 
@@ -797,6 +828,12 @@ if (completeButton) {
 
     completeButton.disabled =
         currentQuest === null || currentQuestCompleted;
+
+}
+
+if (sendQuestButton) {
+
+    sendQuestButton.disabled = currentQuest === null;
 
 }
 
