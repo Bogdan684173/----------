@@ -1,0 +1,872 @@
+// ==========================================
+// 1. ПІДКЛЮЧЕННЯ TELEGRAM
+// ==========================================
+
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+
+// ==========================================
+// 2. ЕЛЕМЕНТИ РОБОТА
+// ==========================================
+
+const floatingAvatar = document.getElementById("floating-avatar");
+const robotMessage = document.getElementById("robot-message");
+const closeMessage = document.getElementById("close-message");
+
+// Елементи чату Ботика
+
+const botikChat = document.getElementById("botik-chat");
+const botikCloseChat = document.getElementById("botik-close-chat");
+const botikChatForm = document.getElementById("botik-chat-form");
+const botikChatInput = document.getElementById("botik-chat-input");
+const botikChatMessages = document.getElementById("botik-chat-messages");
+
+
+// Перетягування робота мишкою
+
+
+// Перетягування аватарки мишкою та пальцем
+
+if (floatingAvatar) {
+
+    let isDragging = false;
+    let hasMoved = false;
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    floatingAvatar.addEventListener("pointerdown", function(event) {
+
+        if (event.pointerType === "mouse" && event.button !== 0) {
+            return;
+        }
+
+        isDragging = true;
+        hasMoved = false;
+
+        const rect = floatingAvatar.getBoundingClientRect();
+
+        offsetX = event.clientX - rect.left;
+        offsetY = event.clientY - rect.top;
+
+        floatingAvatar.classList.add("dragging");
+
+        floatingAvatar.setPointerCapture(event.pointerId);
+
+        event.preventDefault();
+
+    });
+
+    floatingAvatar.addEventListener("pointermove", function(event) {
+
+        if (!isDragging) return;
+
+        hasMoved = true;
+
+        let x = event.clientX - offsetX;
+        let y = event.clientY - offsetY;
+
+        x = Math.max(0, Math.min(
+            x,
+            window.innerWidth - floatingAvatar.offsetWidth
+        ));
+
+        y = Math.max(0, Math.min(
+            y,
+            window.innerHeight - floatingAvatar.offsetHeight
+        ));
+
+        floatingAvatar.style.left = x + "px";
+        floatingAvatar.style.top = y + "px";
+
+        floatingAvatar.style.right = "auto";
+        floatingAvatar.style.bottom = "auto";
+
+    });
+
+    function stopDragging() {
+
+        if (!isDragging) return;
+
+        isDragging = false;
+
+        floatingAvatar.classList.remove("dragging");
+
+    }
+
+    floatingAvatar.addEventListener("pointerup", stopDragging);
+    floatingAvatar.addEventListener("pointercancel", stopDragging);
+
+    floatingAvatar.addEventListener("click", function() {
+
+        if (hasMoved) {
+            hasMoved = false;
+            return;
+        }
+
+        if (robotMessage) {
+            robotMessage.classList.toggle("active");
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// 3. ЕЛЕМЕНТИ СТОРІНКИ
+// ==========================================
+
+const questText = document.getElementById("quest-text");
+const questButton = document.getElementById("quest-button");
+
+const inventoryButton = document.getElementById("inventory-button");
+const inventoryList = document.getElementById("inventory-list");
+
+// Нова кнопка виконання завдання
+
+const completeButton = document.getElementById("complete-button");
+
+// Елементи рівнів та XP
+
+const levelNumber = document.getElementById("level-number");
+const xpText = document.getElementById("xp-text");
+const xpProgress = document.getElementById("xp-progress");
+const levelMessage = document.getElementById("level-message");
+
+// Елементи щоденної нагороди
+
+const dailyButton = document.getElementById("daily-button");
+const dailyMessage = document.getElementById("daily-message");
+
+
+// ==========================================
+// ЛІЧИЛЬНИК ДІЙ ТА МІТКИ ЧАСУ
+// ==========================================
+
+// Кількість дій користувача за поточний сеанс
+
+let clickCount = 0;
+
+const sessionStats = document.getElementById("session-stats");
+
+
+// Оновлення часу конкретної картки
+
+function updateTimestamp(elementId) {
+
+    const timestamp = document.getElementById(elementId);
+
+    if (timestamp) {
+
+        const time = new Date().toLocaleTimeString();
+
+        timestamp.textContent = "Оновлено о " + time;
+
+    }
+
+}
+
+
+// Реєстрація дії користувача
+
+function registerAction(...timestampIds) {
+
+    clickCount++;
+
+    if (sessionStats) {
+
+        sessionStats.textContent =
+            "Усього виконано дій: " + clickCount;
+
+    }
+
+    timestampIds.forEach(updateTimestamp);
+
+}
+
+
+// ==========================================
+// 4. СПИСОК ЗАВДАНЬ
+// ==========================================
+
+const quests = [
+
+    {
+        title: "Програміст 💻",
+        text: "Ти потрапив у світ IT! Твоє завдання: поясни, для чого програмісти використовують Python."
+    },
+
+    {
+        title: "Лікар 🩺",
+        text: "Ти став помічником лікаря! Назви три речі, які допомагають лікарю піклуватися про пацієнтів."
+    },
+
+    {
+        title: "Архітектор 🏛️",
+        text: "Уяви, що ти архітектор. Які три речі потрібно врахувати під час проєктування будинку?"
+    },
+
+    {
+        title: "Дизайнер 🎨",
+        text: "Ти дизайнер! Придумай три кольори, які добре поєднуються для оформлення сучасного сайту."
+    },
+
+    {
+        title: "Інженер ⚙️",
+        text: "Ти інженер! Придумай пристрій, який міг би зробити життя людей простішим."
+    },
+
+    {
+        title: "Кухар 👨‍🍳",
+        text: "Ти шеф-кухар! Придумай власну страву та назви три її основні інгредієнти."
+    },
+
+    {
+        title: "Пілот ✈️",
+        text: "Ти пілот! Назви три навички, які важливі для безпечного керування літаком."
+    }
+
+];
+
+
+// ==========================================
+// 5. ПРОГРЕС ГРАВЦЯ
+// ==========================================
+
+let inventory = [];
+
+let totalXP = 0;
+
+let currentQuest = null;
+
+let currentQuestCompleted = false;
+
+
+// ==========================================
+// 6. ЗБЕРЕЖЕННЯ ПРОГРЕСУ
+// ==========================================
+
+// Безпечна робота зі сховищем браузера
+let dailyRewardDateMemory = null;
+
+function getDailyRewardDate() {
+    try {
+        return localStorage.getItem("dailyRewardDate")
+            || dailyRewardDateMemory;
+    } catch (error) {
+        console.warn("Сховище недоступне:", error);
+        return dailyRewardDateMemory;
+    }
+}
+
+function saveDailyRewardDate(date) {
+    dailyRewardDateMemory = date;
+
+    try {
+        localStorage.setItem("dailyRewardDate", date);
+    } catch (error) {
+        console.warn("Не вдалося зберегти дату нагороди:", error);
+    }
+}
+
+
+function saveProgress() {
+
+    const progress = {
+
+        inventory: inventory,
+        totalXP: totalXP,
+
+        currentQuestIndex: currentQuest
+            ? quests.indexOf(currentQuest)
+            : -1,
+
+        currentQuestCompleted: currentQuestCompleted
+
+    };
+
+    try {
+
+        localStorage.setItem(
+            "careerGameProgress",
+            JSON.stringify(progress)
+        );
+
+    } catch (error) {
+
+        console.error("Не вдалося зберегти прогрес:", error);
+
+    }
+
+}
+
+
+// Завантаження прогресу
+
+function loadProgress() {
+
+    try {
+
+        const savedProgress = localStorage.getItem("careerGameProgress");
+
+        if (!savedProgress) return;
+
+        const progress = JSON.parse(savedProgress);
+
+        if (
+            Array.isArray(progress.inventory) &&
+            progress.inventory.every(item => typeof item === "string")
+        ) {
+
+            inventory = progress.inventory;
+
+        }
+
+        if (
+            Number.isInteger(progress.totalXP) &&
+            progress.totalXP >= 0
+        ) {
+
+            totalXP = progress.totalXP;
+
+        }
+
+        if (
+            Number.isInteger(progress.currentQuestIndex) &&
+            progress.currentQuestIndex >= 0 &&
+            progress.currentQuestIndex < quests.length
+        ) {
+
+            currentQuest = quests[progress.currentQuestIndex];
+
+            currentQuestCompleted =
+                progress.currentQuestCompleted === true;
+
+        }
+
+    } catch (error) {
+
+        console.error("Не вдалося завантажити прогрес:", error);
+
+    }
+
+}
+
+
+// ==========================================
+// 7. СИСТЕМА РІВНІВ
+// ==========================================
+
+function getLevelName(level) {
+
+    if (level === 1) {
+
+        return "Учень";
+
+    }
+
+    if (level >= 2 && level <= 4) {
+
+        return "Практикант";
+
+    }
+
+    return "Експерт";
+
+}
+
+
+function updateLevel() {
+
+    // Визначаємо поточний рівень
+
+    const level = Math.floor(totalXP / 100) + 1;
+
+    // XP всередині поточного рівня
+
+    const xpInLevel = totalXP % 100;
+
+    // Оновлюємо напис рівня
+
+    if (levelNumber) {
+
+        levelNumber.textContent =
+            "Рівень " + level + " — " + getLevelName(level);
+
+    }
+
+    // Оновлюємо кількість досвіду
+
+    if (xpText) {
+
+        xpText.textContent = xpInLevel + " / 100 XP";
+
+    }
+
+    // Оновлюємо шкалу прогресу
+
+    if (xpProgress) {
+
+        xpProgress.style.width = xpInLevel + "%";
+
+    }
+
+    // Повідомлення про наступний рівень
+
+    if (levelMessage) {
+
+        levelMessage.textContent =
+            "До наступного рівня залишилося " +
+            (100 - xpInLevel) +
+            " XP";
+
+    }
+
+}
+
+
+// ==========================================
+// 8. ДОДАВАННЯ ДОСВІДУ
+// ==========================================
+
+function addXP(amount) {
+
+    const oldLevel = Math.floor(totalXP / 100) + 1;
+
+    totalXP += amount;
+
+    const newLevel = Math.floor(totalXP / 100) + 1;
+
+    updateLevel();
+
+    saveProgress();
+
+    const levelCard = document.querySelector(".level-card");
+
+    if (levelCard) {
+
+        levelCard.classList.remove("level-up");
+
+        void levelCard.offsetWidth;
+
+        levelCard.classList.add("level-up");
+
+    }
+
+    // Перевіряємо, чи гравець отримав новий рівень
+
+    if (newLevel > oldLevel) {
+
+        const message =
+            "🎉 Вітаю! Ти досяг рівня " +
+            newLevel +
+            " — " +
+            getLevelName(newLevel) +
+            "!";
+
+        alert(message);
+
+        const robotText =
+            document.getElementById("robot-message-text");
+
+        if (robotText) {
+
+            robotText.textContent = message;
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// 8. ЩОДЕННА НАГОРОДА
+// ==========================================
+
+// Отримуємо сьогоднішню дату
+
+function getTodayDate() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+
+}
+
+
+// Перевіряємо доступність нагороди
+
+function updateDailyReward() {
+
+    if (!dailyButton || !dailyMessage) return;
+
+    const lastRewardDate = getDailyRewardDate();
+
+    const today = getTodayDate();
+
+    if (lastRewardDate === today) {
+
+        dailyButton.disabled = true;
+
+        dailyButton.textContent = "✅ Нагороду отримано";
+
+        dailyMessage.textContent =
+            "🎉 Молодець! Повертайся завтра за новою нагородою.";
+
+    } else {
+
+        dailyButton.disabled = false;
+
+        dailyButton.textContent = "🎁 Забрати нагороду";
+
+        dailyMessage.textContent =
+            "Твій подарунок уже чекає!";
+
+    }
+
+}
+
+
+// Отримання нагороди
+
+if (dailyButton) {
+
+    dailyButton.addEventListener("click", function() {
+
+        registerAction("daily-timestamp", "level-timestamp");
+
+        const today = getTodayDate();
+
+        const lastRewardDate = getDailyRewardDate();
+
+        if (lastRewardDate === today) {
+
+            updateDailyReward();
+
+            return;
+
+        }
+
+        // Запам'ятовуємо дату отримання
+
+        saveDailyRewardDate(today);
+
+        // Додаємо 25 XP
+
+        addXP(25);
+
+        // Оновлюємо картку
+
+        updateDailyReward();
+
+        // Повідомлення від робота
+
+        const robotText =
+            document.getElementById("robot-message-text");
+
+        if (robotText) {
+
+            robotText.textContent =
+                "🎁 Вітаю! Ти отримав щоденну нагороду: +25 XP!";
+
+        }
+
+        alert("🎉 Щоденну нагороду отримано!\n⭐ +25 XP");
+
+    });
+
+}
+
+
+// ==========================================
+// 9. ВІДОБРАЖЕННЯ НАПЛІЧНИКА
+// ==========================================
+
+function updateInventory() {
+
+    if (!inventoryList) return;
+
+    inventoryList.innerHTML = "";
+
+    inventory.forEach(function(item) {
+
+        const li = document.createElement("li");
+
+        li.textContent = "⭐ " + item;
+
+        inventoryList.appendChild(li);
+
+    });
+
+}
+
+
+// ==========================================
+// 10. ВИДАЧА НОВОГО ЗАВДАННЯ
+// ==========================================
+
+if (questButton) {
+
+    questButton.addEventListener("click", function() {
+
+        registerAction("quest-timestamp");
+
+        const randomIndex = Math.floor(
+            Math.random() * quests.length
+        );
+
+        currentQuest = quests[randomIndex];
+
+        currentQuestCompleted = false;
+
+        questText.innerHTML =
+            `<strong>${currentQuest.title}</strong><br><br>
+            ${currentQuest.text}`;
+
+        questButton.textContent = "🎯 Завдання отримано!";
+
+        if (completeButton) {
+
+            completeButton.disabled = false;
+
+        }
+
+        saveProgress();
+
+    });
+
+}
+
+
+// ==========================================
+// 11. ВИКОНАННЯ ЗАВДАННЯ
+// ==========================================
+
+function completeQuest() {
+
+    if (currentQuest === null) {
+
+        alert("Спочатку отримай своє завдання!");
+
+        return;
+
+    }
+
+    if (currentQuestCompleted) {
+
+        alert("Це завдання вже виконано!");
+
+        return;
+
+    }
+
+    registerAction(
+        "quest-timestamp",
+        "inventory-timestamp",
+        "level-timestamp"
+    );
+
+    currentQuestCompleted = true;
+
+    const profession = currentQuest.title;
+
+    // Перевіряємо, чи є професія в наплічнику
+
+    if (!inventory.includes(profession)) {
+
+        inventory.push(profession);
+
+        updateInventory();
+
+        addXP(20);
+
+        alert(
+            "🎉 Завдання виконано!\n" +
+            "Ти відкрив професію: " + profession +
+            "\n\n⭐ +20 XP"
+        );
+
+    } else {
+
+        alert(
+            "🎉 Завдання виконано!\n" +
+            "Ця професія вже є у твоїй колекції."
+        );
+
+    }
+
+    if (completeButton) {
+
+        completeButton.disabled = true;
+
+    }
+
+    saveProgress();
+
+}
+
+
+// Нова кнопка «Виконано»
+
+if (completeButton) {
+
+    completeButton.addEventListener("click", completeQuest);
+
+}
+
+
+// ==========================================
+// 12. СТАРА КНОПКА НАПЛІЧНИКА
+// ==========================================
+
+// Якщо нової кнопки «Виконано» ще немає,
+// стара кнопка тимчасово виконує її роль.
+
+if (inventoryButton) {
+
+    inventoryButton.addEventListener("click", function() {
+
+        registerAction("inventory-timestamp");
+
+        if (!completeButton) {
+
+            completeQuest();
+
+        } else {
+
+            if (inventory.length === 0) {
+
+                alert("Твій наплічник поки порожній!");
+
+            } else {
+
+                alert(
+                    "🎒 Твоя колекція:\n\n" +
+                    inventory.join("\n")
+                );
+
+            }
+
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// 13. ЗАВАНТАЖЕННЯ ПІСЛЯ ПЕРЕЗАПУСКУ
+// ==========================================
+
+loadProgress();
+
+updateLevel();
+
+updateInventory();
+
+updateDailyReward();
+
+if (currentQuest && questText) {
+
+    questText.innerHTML =
+        `<strong>${currentQuest.title}</strong><br><br>
+        ${currentQuest.text}`;
+
+    if (questButton) {
+
+        questButton.textContent = "🎯 Завдання отримано!";
+
+    }
+
+}
+
+if (completeButton) {
+
+    completeButton.disabled =
+        currentQuest === null || currentQuestCompleted;
+
+}
+
+
+// ==========================================
+// 14. РОЗУМНИЙ РОБОТ БОТИК
+// ==========================================
+
+const botikAvatar = document.getElementById("botik-avatar");
+
+// Відкриття чату
+
+if (botikAvatar && botikChat) {
+
+    botikAvatar.addEventListener("click", function() {
+
+        botikChat.classList.toggle("active");
+
+    });
+
+}
+
+// Закриття чату
+
+if (botikCloseChat && botikChat) {
+
+    botikCloseChat.addEventListener("click", function() {
+
+        botikChat.classList.remove("active");
+
+    });
+
+}
+
+
+// ==========================================
+// 15. НАСТРІЙ ПРОВІДНИКА
+// ==========================================
+
+const MOOD_PHRASES = [
+
+    "Сповнений енергії та готовий підкорювати гори!",
+
+    "Задумливо дивлюся на зоряне небо...",
+
+    "Трохи втомився біля багаття, але чекаю на похід.",
+
+    "У чудовому настрої та готовий відкривати нові професії!",
+
+    "Сьогодні відчуваю, що на нас чекає велика пригода!"
+
+];
+
+const moodText = document.getElementById("mood-text");
+
+const moodButton = document.getElementById("mood-button");
+
+
+if (moodButton && moodText) {
+
+    moodButton.addEventListener("click", function() {
+
+        registerAction("mood-timestamp");
+
+        const randomIndex = Math.floor(
+            Math.random() * MOOD_PHRASES.length
+        );
+
+        moodText.textContent = MOOD_PHRASES[randomIndex];
+
+    });
+
+}

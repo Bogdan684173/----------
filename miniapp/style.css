@@ -1,0 +1,948 @@
+/* =====================================
+   1. ЗАГАЛЬНІ НАЛАШТУВАННЯ
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px 15px;
+
+    font-family: Arial, sans-serif;
+
+    background: linear-gradient(
+        135deg,
+        #08085E 0%,
+        #1111DD 45%,
+        #3434F5 75%,
+        #08085E 100%
+    );
+
+    color: white;
+}
+
+.app {
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+}
+
+
+/* =====================================
+   2. ЗАГОЛОВОК
+===================================== */
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 29px;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #b8c4ff;
+    font-size: 15px;
+}
+
+
+/* =====================================
+   3. ЗАГАЛЬНИЙ СТИЛЬ КАРТОК
+===================================== */
+
+.card {
+    background: rgba(255, 255, 255, 0.08);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    border-radius: 24px;
+
+    padding: 25px;
+
+    margin-bottom: 22px;
+
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+
+    backdrop-filter: blur(15px);
+}
+
+h2 {
+    font-size: 23px;
+    margin-bottom: 15px;
+    color: #ffffff;
+}
+
+
+/* =====================================
+   4. КАРТКА РІВНЯ ТА XP
+===================================== */
+
+.level-card {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        rgba(8, 12, 85, 0.95),
+        rgba(28, 35, 140, 0.9)
+    );
+
+    border: 1px solid rgba(223, 255, 0, 0.45);
+
+    box-shadow:
+        0 0 15px rgba(223, 255, 0, 0.12),
+        0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.level-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 25px;
+}
+
+.level-label {
+    display: block;
+
+    color: #DFFF00;
+
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 9px;
+}
+
+.level-card h2 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.level-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: rgba(223, 255, 0, 0.12);
+
+    border: 1px solid rgba(223, 255, 0, 0.35);
+
+    font-size: 30px;
+
+    box-shadow: 0 0 20px rgba(223, 255, 0, 0.15);
+}
+
+.xp-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 12px;
+
+    color: #d1d8ff;
+
+    font-size: 14px;
+}
+
+.xp-info strong {
+    color: #DFFF00;
+    font-size: 15px;
+}
+
+.xp-bar {
+    width: 100%;
+    height: 13px;
+
+    background: rgba(255, 255, 255, 0.13);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.xp-progress {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #A8C900,
+        #DFFF00,
+        #F5FF9A
+    );
+
+    border-radius: 20px;
+
+    box-shadow: 0 0 15px #DFFF00;
+
+    transition: width 0.8s ease;
+}
+
+#level-message {
+    color: #b8c4ff;
+
+    font-size: 12px;
+
+    margin-top: 13px;
+}
+
+
+/* =====================================
+   5. АНІМАЦІЯ НОВОГО РІВНЯ
+===================================== */
+
+@keyframes levelUp {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(223, 255, 0, 0);
+    }
+
+    50% {
+        transform: scale(1.035);
+        box-shadow: 0 0 35px rgba(223, 255, 0, 0.7);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 15px rgba(223, 255, 0, 0.12);
+    }
+}
+
+.level-card.level-up {
+    animation: levelUp 0.8s ease;
+}
+
+
+/* =====================================
+   6. КАРТКА ЗАВДАНЬ
+===================================== */
+
+.avatar {
+    width: 90px;
+    height: 90px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    border: 4px solid #8b80ff;
+
+    margin-bottom: 15px;
+}
+
+.tag {
+    display: inline-block;
+
+    background: rgba(0, 225, 190, 0.15);
+
+    color: #50f0d0;
+
+    padding: 8px 13px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    margin-bottom: 18px;
+}
+
+#quest-text {
+    color: #d1d8ff;
+
+    line-height: 1.6;
+
+    font-size: 15px;
+
+    margin-bottom: 22px;
+}
+
+.description {
+    color: #b8c4ff;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+
+/* =====================================
+   7. КНОПКИ
+===================================== */
+
+button {
+    width: 100%;
+    padding: 20px;
+
+    border: none;
+    border-radius: 22px;
+
+    background: #DFFF00;
+    color: #172000;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+
+    box-shadow: 0 0 15px rgba(223, 255, 0, 0.4);
+}
+
+button:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px #DFFF00;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* Друга кнопка */
+
+.secondary-button {
+    background: linear-gradient(
+        135deg,
+        #00bfa5,
+        #00a5e8
+    );
+
+    color: white;
+
+    margin-top: 15px;
+
+    box-shadow: 0 0 15px rgba(0, 191, 165, 0.3);
+}
+
+/* Кнопка виконання завдання */
+
+#complete-button {
+    background: linear-gradient(
+        135deg,
+        #DFFF00,
+        #B8E600
+    );
+
+    color: #172000;
+}
+
+/* Неактивна кнопка */
+
+button:disabled {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+
+/* =====================================
+   8. НАПЛІЧНИК
+===================================== */
+
+#inventory-list {
+    list-style: none;
+}
+
+#inventory-list li {
+    background: rgba(255, 255, 255, 0.08);
+
+    border-radius: 12px;
+
+    padding: 13px;
+
+    margin-bottom: 10px;
+
+    color: #d9e3ff;
+
+    font-size: 14px;
+}
+
+
+/* =====================================
+   9. ПЛАВАЮЧИЙ РОБОТ
+===================================== */
+
+.floating-avatar {
+    position: fixed;
+
+    right: 22px;
+    bottom: 25px;
+
+    width: 85px;
+    height: 85px;
+
+    z-index: 1001;
+
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+
+    isolation: isolate;
+
+    animation: floating 3s ease-in-out infinite;
+}
+
+.floating-avatar img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Червоне світіння */
+
+.floating-avatar::before {
+    content: "";
+
+    position: absolute;
+
+    inset: -25px;
+
+    z-index: -1;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(216, 3, 0, 0.8) 0%,
+        rgba(216, 3, 0, 0.4) 35%,
+        rgba(17, 17, 221, 0.15) 65%,
+        transparent 100%
+    );
+
+    filter: blur(15px);
+
+    pointer-events: none;
+}
+
+/* Перетягування */
+
+.floating-avatar.dragging {
+    animation: none !important;
+    cursor: grabbing;
+}
+
+/* Індикатор онлайн */
+
+.online-indicator {
+    position: absolute;
+
+    right: 5px;
+    bottom: 5px;
+
+    width: 15px;
+    height: 15px;
+
+    background: #00ff9d;
+
+    border: 3px solid #172044;
+
+    border-radius: 50%;
+}
+
+/* Плавання робота */
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+
+/* =====================================
+   10. ПОВІДОМЛЕННЯ РОБОТА
+===================================== */
+
+.robot-message {
+    display: none;
+
+    position: fixed;
+
+    right: 20px;
+    bottom: 125px;
+
+    width: 260px;
+
+    padding: 22px;
+
+    background: linear-gradient(
+        135deg,
+        #202d5c,
+        #303e7c
+    );
+
+    border: 1px solid #5b8cff;
+
+    border-radius: 20px;
+
+    color: white;
+
+    z-index: 1001;
+
+    box-shadow: 0 10px 35px #0008;
+}
+
+.robot-message.active {
+    display: block;
+
+    animation: messageAppear 0.3s ease;
+}
+
+.robot-message h3 {
+    margin-bottom: 12px;
+}
+
+.robot-message p {
+    color: #d4e4ff;
+    line-height: 1.5;
+}
+
+.close-message {
+    position: absolute;
+
+    top: 8px;
+    right: 10px;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    background: transparent;
+
+    color: white;
+
+    font-size: 24px;
+
+    box-shadow: none;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================
+   11. ПІДВАЛ
+===================================== */
+
+footer {
+    text-align: center;
+
+    color: #9ca9df;
+
+    font-size: 12px;
+
+    padding: 15px;
+}
+
+
+/* =====================================
+   12. АДАПТАЦІЯ ДЛЯ ТЕЛЕФОНІВ
+===================================== */
+
+@media (max-width: 400px) {
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .level-card h2 {
+        font-size: 18px;
+    }
+
+    .floating-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+}
+
+
+/* =====================================
+   ЩОДЕННА НАГОРОДА
+===================================== */
+
+.daily-card {
+    background: linear-gradient(
+        135deg,
+        rgba(18, 25, 115, 0.95),
+        rgba(48, 40, 150, 0.9)
+    );
+
+    border: 1px solid rgba(223, 255, 0, 0.4);
+
+    box-shadow: 0 0 20px rgba(223, 255, 0, 0.1);
+}
+
+.daily-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+}
+
+.daily-label {
+    color: #DFFF00;
+
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.daily-header h2 {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.daily-icon {
+    width: 60px;
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(223, 255, 0, 0.12);
+
+    border: 1px solid rgba(223, 255, 0, 0.4);
+
+    border-radius: 18px;
+
+    font-size: 32px;
+}
+
+.daily-description {
+    color: #c5d0ff;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    margin-bottom: 18px;
+}
+
+.daily-reward {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 17px;
+
+    margin-bottom: 18px;
+
+    background: rgba(223, 255, 0, 0.1);
+
+    border: 1px solid rgba(223, 255, 0, 0.25);
+
+    border-radius: 16px;
+
+    color: #DFFF00;
+
+    font-size: 25px;
+}
+
+.daily-reward span {
+    font-size: 28px;
+}
+
+#daily-message {
+    color: #b8c4ff;
+
+    font-size: 12px;
+
+    text-align: center;
+
+    margin-top: 15px;
+}
+
+#daily-button:disabled {
+    background: #526080;
+
+    color: #d5def5;
+
+    opacity: 0.8;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* Розумний робот Ботик */
+
+.botik-container {
+    position: fixed;
+    right: 20px;
+    bottom: 25px;
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.botik-avatar {
+    width: 75px;
+    height: 75px;
+
+    border: 2px solid #55cfff;
+    border-radius: 50%;
+
+    background: linear-gradient(145deg, #176bba, #071d45);
+
+    font-size: 42px;
+    cursor: pointer;
+
+    box-shadow:
+        0 0 15px #168bff,
+        0 0 30px #168bff66;
+
+    transition: transform 0.25s;
+}
+
+.botik-avatar:hover {
+    transform: scale(1.12);
+}
+
+.botik-message {
+    max-width: 230px;
+    padding: 13px 16px;
+
+    color: white;
+    background: rgba(10, 35, 75, 0.92);
+
+    border: 1px solid #55cfff;
+    border-radius: 16px;
+
+    font-size: 14px;
+    text-align: center;
+
+    box-shadow: 0 0 15px #168bff55;
+}
+
+
+/* =================================
+   ЧАТ РОЗУМНОГО БОТИКА
+================================= */
+
+.botik-chat {
+    position: fixed;
+    right: 20px;
+    bottom: 115px;
+
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    height: 430px;
+    max-height: calc(100vh - 150px);
+
+    display: none;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: rgba(8, 25, 55, 0.97);
+
+    border: 1px solid #42caff;
+    border-radius: 20px;
+
+    box-shadow:
+        0 0 20px #168bff66,
+        0 0 45px #168bff33;
+
+    z-index: 1002;
+}
+
+/* Відкритий чат */
+
+.botik-chat.active {
+    display: flex;
+}
+
+/* Верхня панель */
+
+.botik-chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 15px;
+
+    background: linear-gradient(135deg, #1459a0, #09244f);
+
+    color: white;
+}
+
+.botik-chat-header strong {
+    font-size: 18px;
+}
+
+.botik-chat-header p {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #a9dcff;
+}
+
+#botik-close-chat {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Повідомлення */
+
+.botik-chat-messages {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 15px;
+
+    overflow-y: auto;
+}
+
+/* Бульбашки */
+
+.botik-bubble {
+    max-width: 85%;
+
+    padding: 11px 14px;
+
+    border-radius: 15px;
+
+    color: white;
+    font-size: 14px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.botik-bubble.botik {
+    align-self: flex-start;
+
+    background: #16477c;
+
+    border: 1px solid #319fff;
+}
+
+.botik-bubble.user {
+    align-self: flex-end;
+
+    background: #176fba;
+
+    border: 1px solid #62caff;
+}
+
+/* Поле введення */
+
+#botik-chat-form {
+    display: flex;
+    gap: 8px;
+
+    padding: 12px;
+
+    border-top: 1px solid #24517c;
+}
+
+#botik-chat-input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 12px;
+
+    border: 1px solid #398bc9;
+    border-radius: 12px;
+
+    outline: none;
+
+    background: #102d50;
+    color: white;
+}
+
+#botik-chat-input::placeholder {
+    color: #9bb8d5;
+}
+
+#botik-chat-form button {
+    width: 43px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #dfff00;
+    color: #10233d;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+
+/* =====================================
+   МІТКИ ЧАСУ ТА СТАТИСТИКА СЕАНСУ
+===================================== */
+
+.timestamp {
+    margin-top: 14px;
+    color: #aeb5c8;
+    font-size: 11px;
+    text-align: right;
+}
+
+.session-stats {
+    margin: 8px 0 18px;
+    padding: 14px;
+    color: #d1d8ff;
+    font-size: 14px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+}

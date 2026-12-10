@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Провідник професій</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Telegram Mini App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+
+<body>
+
+    <!-- Плаваючий робот -->
+    <div class="floating-avatar" id="floating-avatar">
+
+        <img src="images/avatar.png" alt="AI Провідник">
+
+        <span class="online-indicator"></span>
+
+    </div>
+
+    <!-- Розумний робот Ботик -->
+    <div class="botik-container" id="botik-container">
+
+        <div class="botik-message" id="botik-message">
+            <span id="botik-message-text">
+                Привіт! Я Ботик 🤖
+                Допоможу тобі досліджувати професії!
+            </span>
+        </div>
+
+        <button class="botik-avatar" id="botik-avatar">
+            🤖
+        </button>
+
+    </div>
+
+    <!-- Вікно спілкування з Ботиком -->
+    <div class="botik-chat" id="botik-chat">
+
+        <div class="botik-chat-header">
+            <div>
+                <strong>🤖 Ботик</strong>
+                <p>Твій розумний помічник</p>
+            </div>
+
+            <button id="botik-close-chat">✕</button>
+        </div>
+
+        <div class="botik-chat-messages" id="botik-chat-messages">
+
+            <div class="botik-bubble botik">
+                Привіт! Я Ботик! 💙
+                Про що поговоримо сьогодні?
+            </div>
+
+        </div>
+
+        <form id="botik-chat-form">
+
+            <input
+                type="text"
+                id="botik-chat-input"
+                placeholder="Запитай мене про щось..."
+                autocomplete="off"
+            >
+
+            <button type="submit">➤</button>
+
+        </form>
+
+    </div>
+
+    <div class="app">
+
+        <!-- Заголовок -->
+        <header class="header">
+
+            <div class="logo">🚀</div>
+
+            <h1>Провідник професій</h1>
+
+            <p class="subtitle">
+                Твій супутник у світі професій!
+            </p>
+
+        </header>
+
+        <!-- Картка рівня та досвіду -->
+        <div class="card level-card">
+
+            <div class="level-top">
+
+                <div>
+                    <span class="level-label">⭐ ТВОЯ ПОДОРОЖ</span>
+
+                    <h2 id="level-number">
+                        Рівень 1 — Учень
+                    </h2>
+                </div>
+
+                <div class="level-icon">
+                    🏆
+                </div>
+
+            </div>
+
+            <div class="xp-info">
+
+                <span>Твій досвід</span>
+
+                <strong id="xp-text">0 / 100 XP</strong>
+
+            </div>
+
+            <div class="xp-bar">
+
+                <div
+                    class="xp-progress"
+                    id="xp-progress"
+                    style="width: 0%;"
+                ></div>
+
+            </div>
+
+            <p id="level-message">
+                До наступного рівня залишилося 100 XP
+            </p>
+
+            <p class="timestamp" id="level-timestamp">
+                Востаннє оновлено: ще не було
+            </p>
+
+        </div>
+
+        <!-- Картка щоденної нагороди -->
+        <div class="card daily-card">
+
+            <div class="daily-header">
+
+                <div>
+                    <span class="daily-label">🎁 ЩОДЕННИЙ БОНУС</span>
+                    <h2>Твоя нагорода</h2>
+                </div>
+
+                <div class="daily-icon">🎁</div>
+
+            </div>
+
+            <p class="daily-description">
+                Заходь щодня та отримуй досвід для нових рівнів!
+            </p>
+
+            <div class="daily-reward">
+                <span>⭐</span>
+                <strong>+25 XP</strong>
+            </div>
+
+            <button id="daily-button">
+                🎁 Забрати нагороду
+            </button>
+
+            <p id="daily-message">
+                Твій подарунок уже чекає!
+            </p>
+
+            <p class="timestamp" id="daily-timestamp">
+                Востаннє оновлено: ще не було
+            </p>
+
+        </div>
+
+        <!-- Картка завдань -->
+        <div class="card quest-card">
+
+            <img
+                src="images/avatar.png"
+                alt="Аватар"
+                class="avatar"
+            >
+
+            <span class="tag">
+                🎯 Твоя пригода починається!
+            </span>
+
+            <h2>Нове завдання</h2>
+
+            <p id="quest-text">
+                Привіт! Я твій провідник професій.
+                Натисни кнопку, щоб отримати перше завдання!
+            </p>
+
+            <button id="quest-button">
+                ✨ Нове завдання
+            </button>
+
+            <button
+                id="complete-button"
+                class="secondary-button"
+                disabled
+            >
+                ✅ Виконано
+            </button>
+
+            <p class="timestamp" id="quest-timestamp">
+                Востаннє оновлено: ще не було
+            </p>
+
+        </div>
+
+        <!-- Картка наплічника -->
+        <div class="card inventory-card">
+
+            <h2>🎒 Наплічник</h2>
+
+            <p class="description">
+                Тут зберігатимуться твої відкриття!
+            </p>
+
+            <ul id="inventory-list">
+                <li>Наплічник порожній</li>
+            </ul>
+
+            <button
+                id="inventory-button"
+                class="secondary-button"
+            >
+                🎒 Перевірити наплічник
+            </button>
+
+            <p class="timestamp" id="inventory-timestamp">
+                Востаннє оновлено: ще не було
+            </p>
+
+        </div>
+
+        <!-- Картка настрою провідника -->
+        <div class="card mood-card">
+
+            <h2>Настрій провідника</h2>
+
+            <p id="mood-text" class="description">
+                Натисни кнопку, щоб дізнатися настрій провідника
+            </p>
+
+            <button
+                id="mood-button"
+                class="secondary-button"
+            >
+                Дізнатися настрій
+            </button>
+
+            <p class="timestamp" id="mood-timestamp">
+                Востаннє оновлено: ще не було
+            </p>
+
+        </div>
+
+        <!-- Статистика дій за поточний сеанс -->
+        <p id="session-stats" class="session-stats">
+            Усього виконано дій: 0
+        </p>
+
+        <!-- Підвал -->
+        <footer>
+
+            <p>
+                🌟 Досліджуй. Навчайся. Відкривай себе!
+            </p>
+
+        </footer>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
