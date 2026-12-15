@@ -1024,36 +1024,96 @@ def handle_quest(message):
     )
 
 
+
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
     try:
         payload = json.loads(message.web_app_data.data)
     except (TypeError, ValueError):
-        bot.send_message(message.chat.id, "Не вдалося прочитати квест із Mini App. Спробуй надіслати його ще раз.")
+        bot.send_message(
+            message.chat.id,
+            "Не вдалося прочитати дані з Mini App. Спробуй ще раз."
+        )
         return
 
-    if not isinstance(payload, dict) or payload.get("type") != "quest":
-        bot.send_message(message.chat.id, "Mini App надіслав невідомі дані.")
+    if not isinstance(payload, dict):
+        bot.send_message(
+            message.chat.id,
+            "Mini App надіслав некоректні дані."
+        )
         return
 
-    title = payload.get("title")
-    task = payload.get("text")
-    if (
-        not isinstance(title, str)
-        or not title.strip()
-        or len(title) > 100
-        or not isinstance(task, str)
-        or not task.strip()
-        or len(task) > 1000
-    ):
-        bot.send_message(message.chat.id, "У квесті бракує назви або опис задовгий.")
-        return
+    # ======================================
+    # 1. ОТРИМАННЯ КВЕСТУ
+    # ======================================
 
-    bot.send_message(
-        message.chat.id,
-        f"Ось квест із Mini App, {display_name(message.from_user)}:\n\n"
-        f"🎯 {title.strip()}\n\n{task.strip()}",
-    )
+    if payload.get("type") == "quest":
+
+        title = payload.get("title")
+        task = payload.get("text")
+
+        if (
+            not isinstance(title, str)
+            or not title.strip()
+            or len(title) > 100
+            or not isinstance(task, str)
+            or not task.strip()
+            or len(task) > 1000
+        ):
+            bot.send_message(
+                message.chat.id,
+                "У квесті бракує назви або опис задовгий."
+            )
+            return
+
+        bot.send_message(
+            message.chat.id,
+            f"Ось квест із Mini App, {display_name(message.from_user)}:\n\n"
+            f"🎯 {title.strip()}\n\n{task.strip()}",
+        )
+
+    # ======================================
+    # 2. ОТРИМАННЯ НАПЛІЧНИКА
+    # ======================================
+
+    elif payload.get("type") == "inventory":
+
+        items = payload.get("items")
+
+        # Перевіряємо список предметів
+        if (
+            not isinstance(items, list)
+            or len(items) != 3
+            or not all(
+                isinstance(item, str)
+                and item.strip()
+                and len(item) <= 100
+                for item in items
+            )
+        ):
+            bot.send_message(
+                message.chat.id,
+                "Не вдалося отримати наплічник. Перевір список предметів."
+            )
+            return
+
+        # Формуємо список для повідомлення
+        inventory_text = "\n• ".join(item.strip() for item in items)
+
+        bot.send_message(
+            message.chat.id,
+            f"🎒 {display_name(message.from_user)}, "
+            f"ось твоє спорядження з Mini App!\n\n"
+            f"• {inventory_text}\n\n"
+            "✨ Бережи свої предмети та використовуй їх із користю!"
+        )
+
+    else:
+        bot.send_message(
+            message.chat.id,
+            "Mini App надіслав невідомий тип даних."
+        )
+
 
 
 @bot.message_handler(commands=["inventory", "bag"])

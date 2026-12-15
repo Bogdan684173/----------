@@ -242,6 +242,21 @@ const quests = [
 
 let inventory = [];
 
+// Предмети, які можна отримати в наплічник
+let currentInventory = [];
+
+const inventoryItemsPool = [
+    "💻 Ноутбук",
+    "🎧 Навушники",
+    "📱 Смартфон",
+    "⌨️ Клавіатура",
+    "🖱️ Комп'ютерна мишка",
+    "📓 Блокнот",
+    "✏️ Олівець",
+    "🎒 Рюкзак",
+    "🔦 Ліхтарик"
+];
+
 let totalXP = 0;
 
 let currentQuest = null;
@@ -759,47 +774,80 @@ if (completeButton) {
 }
 
 
+
+
 // ==========================================
-// 12. СТАРА КНОПКА НАПЛІЧНИКА
+// 12. НАПЛІЧНИК І ВІДПРАВКА В TELEGRAM
 // ==========================================
 
-// Якщо нової кнопки «Виконано» ще немає,
-// стара кнопка тимчасово виконує її роль.
-
-if (inventoryButton) {
+if (inventoryButton && inventoryList) {
 
     inventoryButton.addEventListener("click", function() {
 
         registerAction("inventory-timestamp");
 
-        if (!completeButton) {
+        const shuffledItems = [...inventoryItemsPool];
 
-            completeQuest();
+        shuffledItems.sort(() => Math.random() - 0.5);
+
+        currentInventory = shuffledItems.slice(0, 3);
+
+        inventoryList.innerHTML = "";
+
+        currentInventory.forEach(function(item) {
+
+            const li = document.createElement("li");
+
+            li.textContent = item;
+
+            inventoryList.appendChild(li);
+
+        });
+
+        console.log("Предмети наплічника:", currentInventory);
+
+        if (tg && tg.MainButton) {
+
+            tg.MainButton.setText(
+                "Надіслати спорядження в чат 🎒"
+            );
+
+            tg.MainButton.show();
 
         } else {
 
-            if (inventory.length === 0) {
-
-                alert("Твій наплічник поки порожній!");
-
-            } else {
-
-                alert(
-                    "🎒 Твоя колекція:\n\n" +
-                    inventory.join("\n")
-                );
-
-            }
+            console.warn("Telegram MainButton недоступна!");
 
         }
 
     });
 
 }
+// ==========================================
+// 13. ВІДПРАВКА НАПЛІЧНИКА В БОТА
+// ==========================================
 
+if (tg && tg.MainButton) {
+
+    tg.MainButton.onClick(function() {
+
+        if (currentInventory.length === 0) {
+            return;
+        }
+
+        const payload = {
+            type: "inventory",
+            items: currentInventory
+        };
+
+        tg.sendData(JSON.stringify(payload));
+
+    });
+
+}
 
 // ==========================================
-// 13. ЗАВАНТАЖЕННЯ ПІСЛЯ ПЕРЕЗАПУСКУ
+// 14. ЗАВАНТАЖЕННЯ ПІСЛЯ ПЕРЕЗАПУСКУ
 // ==========================================
 
 loadProgress();
@@ -839,7 +887,7 @@ if (sendQuestButton) {
 
 
 // ==========================================
-// 14. РОЗУМНИЙ РОБОТ БОТИК
+// 15. РОЗУМНИЙ РОБОТ БОТИК
 // ==========================================
 
 const botikAvatar = document.getElementById("botik-avatar");
@@ -870,7 +918,7 @@ if (botikCloseChat && botikChat) {
 
 
 // ==========================================
-// 15. НАСТРІЙ ПРОВІДНИКА
+// 16. НАСТРІЙ ПРОВІДНИКА
 // ==========================================
 
 const MOOD_PHRASES = [
