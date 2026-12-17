@@ -186,6 +186,7 @@ const inventoryHint = document.getElementById("inventory-hint");
 // Нова кнопка виконання завдання
 
 const completeButton = document.getElementById("complete-button");
+const cancelQuestButton = document.getElementById("cancel-quest-button");
 
 // Елементи рівнів та XP
 
@@ -721,6 +722,12 @@ if (questButton) {
 
         }
 
+        if (cancelQuestButton) {
+
+            cancelQuestButton.disabled = false;
+
+        }
+
         saveProgress();
 
     });
@@ -825,6 +832,37 @@ function completeQuest() {
 if (completeButton) {
 
     completeButton.addEventListener("click", completeQuest);
+
+}
+
+if (cancelQuestButton) {
+
+    cancelQuestButton.addEventListener("click", function() {
+
+        if (!currentQuest) {
+            alert("Зараз немає завдання для скасування!");
+            return;
+        }
+
+        currentQuest = null;
+        currentQuestCompleted = false;
+        questText.textContent =
+            "Привіт! Завдання скасовано. Натисни кнопку, щоб отримати нове.";
+        questButton.textContent = "✨ Нове завдання";
+        sendQuestButton.disabled = true;
+        completeButton.disabled = true;
+        cancelQuestButton.disabled = true;
+        saveProgress();
+
+        if (tg && typeof tg.sendData === "function") {
+            tg.sendData(JSON.stringify({
+                type: "cancel"
+            }));
+        } else {
+            alert("Відкрий Mini App через команду /app у Telegram, щоб скасувати завдання в чаті.");
+        }
+
+    });
 
 }
 
@@ -934,6 +972,12 @@ if (completeButton) {
 
     completeButton.disabled =
         currentQuest === null || currentQuestCompleted;
+
+}
+
+if (cancelQuestButton) {
+
+    cancelQuestButton.disabled = currentQuest === null;
 
 }
 

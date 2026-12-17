@@ -10,6 +10,46 @@ from telebot import types
 
 from config import BOT_TOKEN, MINIAPP_URL
 
+
+USERS_DATA_FILE = "users_data.json"
+
+
+def load_users_data():
+    try:
+        with open(USERS_DATA_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save_users_data(users_data):
+    with open(USERS_DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(users_data, file, ensure_ascii=False, indent=2)
+
+
+users_data = load_users_data()
+
+
+def get_or_create_user(users_data, message):
+    user_id = str(message.from_user.id)
+    if user_id not in users_data:
+        users_data[user_id] = {
+            "first_name": message.from_user.first_name or "друже",
+            "state": "idle",
+            "completed_quests": 0,
+            "current_quest": None,
+            "inventory": [],
+        }
+    else:
+        record = users_data[user_id]
+        record.setdefault("first_name", message.from_user.first_name or "друже")
+        record.setdefault("state", "idle")
+        record.setdefault("completed_quests", 0)
+        record.setdefault("current_quest", None)
+        record.setdefault("inventory", [])
+    return users_data[user_id]
+
+
 bot = telebot.TeleBot(BOT_TOKEN)
 
 HELP_TEXT = (
@@ -17,6 +57,7 @@ HELP_TEXT = (
     "/help — ця підказка\n"
     "/app — відкрити екран цього бота\n"
     "/quest — маленьке професійне завдання\n"
+    "/cancel — скасувати поточне завдання\n"
     "/inventory — три сильні сторони з твого набору\n"
     "/advice — коротка підтримка щодо вибору справи\n"
     "/spark — іскра професії на сьогодні\n"
@@ -56,6 +97,8 @@ DEFAULT_REPLIES = [
     "{name}, я слухаю. Яка справа дає тобі енергію, навіть коли ніхто не просить?",
     "{name}, професію можна приміряти, як одяг. Хочеш, разом подивимось кілька напрямів?",
 ]
+
+GUIDE_REPLIES = DEFAULT_REPLIES
 
 ADVICE_REPLIES = [
     "{name}, не шукай ідеальну професію з першого разу. Шукай справу, після якої хочеться розповісти другу.",
@@ -1017,10 +1060,35 @@ def handle_dice(message):
 @bot.message_handler(commands=["quest"])
 def handle_quest(message):
     name = display_name(message.from_user)
+    record = get_or_create_user(users_data, message)
     task = random.choice(QUEST_TASKS)
+    record["current_quest"] = task
+    record["state"] = "waiting_for_report"
+    save_users_data(users_data)
     bot.send_message(
         message.chat.id,
-        f"{name}, ось завдання від інструктора з професій:\n{task}",
+        f"{name}, ось завдання від інструктора з професій:\n{task}\n\n"
+        "Надішли звіт про виконання — одним повідомленням.",
+    )
+
+
+@bot.message_handler(commands=["cancel"])
+def handle_cancel(message):
+    record = get_or_create_user(users_data, message)
+
+    if record["state"] == "waiting_for_report" and record["current_quest"] is not None:
+        record["current_quest"] = None
+        record["state"] = "idle"
+        save_users_data(users_data)
+        bot.send_message(
+            message.chat.id,
+            f"{display_name(message.from_user)}, поточне завдання скасовано.",
+        )
+        return
+
+    bot.send_message(
+        message.chat.id,
+        f"{display_name(message.from_user)}, зараз немає завдання для скасування.",
     )
 
 
@@ -1066,11 +1134,38 @@ def handle_web_app_data(message):
             )
             return
 
+        record = get_or_create_user(users_data, message)
+        record["current_quest"] = f"{title.strip()}\n\n{task.strip()}"
+        record["state"] = "waiting_for_report"
+        save_users_data(users_data)
+
         bot.send_message(
             message.chat.id,
             f"Ось квест із Mini App, {display_name(message.from_user)}:\n\n"
-            f"🎯 {title.strip()}\n\n{task.strip()}",
+            f"🎯 {title.strip()}\n\n{task.strip()}\n\n"
+            "Надішли звіт про виконання — одним повідомленням.",
         )
+
+    # ======================================
+    # СКАСУВАННЯ ЗАВДАННЯ
+    # ======================================
+
+    elif payload.get("type") == "cancel":
+        record = get_or_create_user(users_data, message)
+
+        if record["state"] == "waiting_for_report" and record["current_quest"] is not None:
+            record["current_quest"] = None
+            record["state"] = "idle"
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                f"{display_name(message.from_user)}, поточне завдання скасовано.",
+            )
+        else:
+            bot.send_message(
+                message.chat.id,
+                f"{display_name(message.from_user)}, зараз немає завдання для скасування.",
+            )
 
     # ======================================
     # 2. ОТРИМАННЯ НАПЛІЧНИКА
@@ -1099,6 +1194,9 @@ def handle_web_app_data(message):
 
         # Формуємо список для повідомлення
         inventory_text = "\n• ".join(item.strip() for item in items)
+        record = get_or_create_user(users_data, message)
+        record["inventory"] = [item.strip() for item in items]
+        save_users_data(users_data)
 
         bot.send_message(
             message.chat.id,
@@ -1119,7 +1217,10 @@ def handle_web_app_data(message):
 @bot.message_handler(commands=["inventory", "bag"])
 def handle_inventory(message):
     name = display_name(message.from_user)
+    record = get_or_create_user(users_data, message)
     items = random.sample(INVENTORY_POOL, 3)
+    record["inventory"] = items
+    save_users_data(users_data)
     lines = "\n".join(f"- {item}" for item in items)
     bot.send_message(
         message.chat.id,
@@ -1177,15 +1278,25 @@ def handle_app(message):
 @bot.message_handler(commands=["start"])
 def handle_start(message):
     name = display_name(message.from_user)
+    record = get_or_create_user(users_data, message)
     sessions[message.chat.id] = new_session()
-    welcome = (
-        f"{name}, вітаю в кабінеті інструктора з професій.\n\n"
-        "Я не вгадую долю і не ставлю оцінку. Допомагаю почути, "
-        "яка справа тобі близька: за доходами, ритмом, людьми і тим, де тобі комфортно.\n\n"
-        "Можеш одразу натиснути «Почати». А якщо хочеться легше — "
-        "візьми /quest, відкрий /inventory або попроси /spark.\n\n"
-        f"{RULES_TEXT}"
-    )
+    if record["completed_quests"] > 0 or record["inventory"]:
+        welcome = (
+            f"{name}, з поверненням до кабінету інструктора з професій!\n\n"
+            f"Зараховано квестів: {record['completed_quests']}.\n"
+            f"Предметів у наборі: {len(record['inventory'])}.\n\n"
+            "Можеш продовжити тест, взяти /quest або переглянути /inventory."
+        )
+    else:
+        welcome = (
+            f"{name}, вітаю в кабінеті інструктора з професій.\n\n"
+            "Я не вгадую долю і не ставлю оцінку. Допомагаю почути, "
+            "яка справа тобі близька: за доходами, ритмом, людьми і тим, де тобі комфортно.\n\n"
+            "Можеш одразу натиснути «Почати». А якщо хочеться легше — "
+            "візьми /quest, відкрий /inventory або попроси /spark.\n\n"
+            f"{RULES_TEXT}"
+        )
+    save_users_data(users_data)
     bot.send_message(message.chat.id, welcome, reply_markup=menu_keyboard())
 
 
@@ -1276,6 +1387,19 @@ def handle_gift(message):
 
 @bot.message_handler(func=lambda message: True)
 def handle_free_text(message):
+    record = get_or_create_user(users_data, message)
+    if record["state"] == "waiting_for_report" and record["current_quest"] is not None:
+        record["completed_quests"] += 1
+        record["current_quest"] = None
+        record["state"] = "idle"
+        save_users_data(users_data)
+        bot.send_message(
+            message.chat.id,
+            f"{display_name(message.from_user)}, звіт прийнято! Квест зараховано.\n"
+            f"Всього виконано квестів: {record['completed_quests']}.",
+        )
+        return
+
     session = get_session(message.chat.id)
 
     text = (message.text or "").strip()
@@ -1298,7 +1422,7 @@ def handle_free_text(message):
                 bot.send_message(message.chat.id, reply.format(name=user_name))
                 return
 
-        reply = random.choice(DEFAULT_REPLIES)
+        reply = random.choice(GUIDE_REPLIES)
         bot.send_message(message.chat.id, reply.format(name=user_name))
         return
 
