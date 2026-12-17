@@ -2,12 +2,8 @@
   "7099478343": {
     "first_name": "Бодька",
     "state": "idle",
-    "completed_quests": 4,
+    "completed_quests": 0,
     "current_quest": null,
-    "inventory": [
-      "Радість від видимого результату",
-      "Увага до деталей",
-      "Цікавість до людей"
-    ]
+    "inventory": []
   }
 }

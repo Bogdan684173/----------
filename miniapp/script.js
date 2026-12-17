@@ -187,6 +187,7 @@ const inventoryHint = document.getElementById("inventory-hint");
 
 const completeButton = document.getElementById("complete-button");
 const cancelQuestButton = document.getElementById("cancel-quest-button");
+const resetPlayerButton = document.getElementById("reset-player-button");
 
 // Елементи рівнів та XP
 
@@ -860,6 +861,56 @@ if (cancelQuestButton) {
             }));
         } else {
             alert("Відкрий Mini App через команду /app у Telegram, щоб скасувати завдання в чаті.");
+        }
+
+    });
+
+}
+
+if (resetPlayerButton) {
+
+    resetPlayerButton.addEventListener("click", function() {
+
+        if (!confirm("Стерти весь прогрес у профілі та Mini App?")) {
+            return;
+        }
+
+        inventory = [];
+        currentInventory = [];
+        totalXP = 0;
+        currentQuest = null;
+        currentQuestCompleted = false;
+        dailyRewardDateMemory = null;
+
+        try {
+            localStorage.removeItem("careerGameProgress");
+            localStorage.removeItem("dailyRewardDate");
+        } catch (error) {
+            console.warn("Не вдалося очистити локальний прогрес:", error);
+        }
+
+        questText.textContent =
+            "Привіт! Я твій провідник професій. Натисни кнопку, щоб отримати перше завдання!";
+        questButton.textContent = "✨ Нове завдання";
+        sendQuestButton.disabled = true;
+        completeButton.disabled = true;
+        cancelQuestButton.disabled = true;
+
+        updateLevel();
+        updateInventory();
+        updateDailyReward();
+
+        document.querySelectorAll(".timestamp")
+            .forEach(function(timestamp) {
+                timestamp.textContent = "Востаннє оновлено: ще не було";
+            });
+
+        if (tg && typeof tg.sendData === "function") {
+            tg.sendData(JSON.stringify({
+                type: "reset"
+            }));
+        } else {
+            alert("Відкрий Mini App через команду /app у Telegram, щоб стерти дані бота.");
         }
 
     });

@@ -58,6 +58,7 @@ HELP_TEXT = (
     "/app — відкрити екран цього бота\n"
     "/quest — маленьке професійне завдання\n"
     "/cancel — скасувати поточне завдання\n"
+    "/reset — стерти всі дані про гравця\n"
     "/inventory — три сильні сторони з твого набору\n"
     "/advice — коротка підтримка щодо вибору справи\n"
     "/spark — іскра професії на сьогодні\n"
@@ -1092,6 +1093,25 @@ def handle_cancel(message):
     )
 
 
+@bot.message_handler(commands=["reset"])
+def handle_reset(message):
+    user_id = str(message.from_user.id)
+
+    if user_id in users_data:
+        del users_data[user_id]
+        save_users_data(users_data)
+        bot.send_message(
+            message.chat.id,
+            f"{display_name(message.from_user)}, усі дані про тебе стерто.",
+        )
+        return
+
+    bot.send_message(
+        message.chat.id,
+        f"{display_name(message.from_user)}, даних для скидання не знайдено.",
+    )
+
+
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
@@ -1165,6 +1185,26 @@ def handle_web_app_data(message):
             bot.send_message(
                 message.chat.id,
                 f"{display_name(message.from_user)}, зараз немає завдання для скасування.",
+            )
+
+    # ======================================
+    # ПОВНЕ СКИДАННЯ ПРОФІЛЮ
+    # ======================================
+
+    elif payload.get("type") == "reset":
+        user_id = str(message.from_user.id)
+
+        if user_id in users_data:
+            del users_data[user_id]
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                f"{display_name(message.from_user)}, усі дані про тебе стерто.",
+            )
+        else:
+            bot.send_message(
+                message.chat.id,
+                f"{display_name(message.from_user)}, даних для скидання не знайдено.",
             )
 
     # ======================================
