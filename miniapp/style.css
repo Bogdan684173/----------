@@ -946,3 +946,213 @@ footer {
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 16px;
 }
+
+/* =====================================
+   13. АДАПТАЦІЯ ДО ТЕМИ TELEGRAM
+===================================== */
+
+/* Світла тема */
+
+html[data-telegram-theme="light"] body {
+    background: var(--bg-color, #f4f5fa);
+    color: var(--text-color, #20212b);
+}
+
+html[data-telegram-theme="light"] h1,
+html[data-telegram-theme="light"] h2 {
+    color: var(--text-color, #20212b);
+}
+
+html[data-telegram-theme="light"] .card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(30, 40, 80, 0.12);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+html[data-telegram-theme="light"] .level-card,
+html[data-telegram-theme="light"] .daily-card {
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #e9edff
+    );
+}
+
+html[data-telegram-theme="light"] .subtitle,
+html[data-telegram-theme="light"] .description,
+html[data-telegram-theme="light"] #quest-text,
+html[data-telegram-theme="light"] #level-message,
+html[data-telegram-theme="light"] .daily-description,
+html[data-telegram-theme="light"] #daily-message,
+html[data-telegram-theme="light"] .xp-info,
+html[data-telegram-theme="light"] .timestamp,
+html[data-telegram-theme="light"] .session-stats {
+    color: #4c5470;
+}
+
+html[data-telegram-theme="light"] #inventory-list li {
+    background: #edf0fa;
+    color: #242943;
+}
+
+html[data-telegram-theme="light"] .session-stats {
+    background: #ffffff;
+    border-color: #dce1ef;
+}
+
+html[data-telegram-theme="light"] footer {
+    color: #59627d;
+}
+
+html[data-telegram-theme="light"] .botik-chat {
+    background: #ffffff;
+}
+
+html[data-telegram-theme="light"] .botik-chat-messages {
+    background: #f4f6fc;
+}
+
+html[data-telegram-theme="light"] .botik-chat-header {
+    background: linear-gradient(135deg, #1459a0, #09244f);
+}
+
+html[data-telegram-theme="light"] #botik-chat-input {
+    background: #f0f3fa;
+    color: #20212b;
+}
+
+/* Підказка наплічника */
+
+.inventory-hint {
+    margin-top: 15px;
+    padding: 12px;
+
+    border-radius: 12px;
+
+    background: rgba(84, 255, 5, 0.10);
+    border: 1px solid rgba(84, 255, 5, 0.35);
+
+    color: #dfffaa;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+html[data-telegram-theme="light"] .inventory-hint {
+    background: #eff9e8;
+    border-color: #b5df91;
+    color: #345323;
+}
+
+
+
+/* =====================================
+   ДОДАТКОВЕ НАЛАШТУВАННЯ ТЕМИ
+===================================== */
+
+/* Підказка прихована до появи */
+.inventory-hint[hidden] {
+    display: none;
+}
+
+/* Світла тема Telegram */
+html[data-telegram-theme="light"] .tag {
+    background: #e5f8f3;
+    color: #087c68;
+}
+
+html[data-telegram-theme="light"] .robot-message {
+    background: #ffffff;
+    border-color: #8b9cff;
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .robot-message p {
+    color: #4c5470;
+}
+
+html[data-telegram-theme="light"] .botik-bubble {
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .botik-bubble.botik {
+    background: #e3efff;
+    border-color: #a4caff;
+}
+
+html[data-telegram-theme="light"] .botik-bubble.user {
+    background: #d5edff;
+    border-color: #8bcaff;
+}
+
+html[data-telegram-theme="light"] #botik-chat-form {
+    border-top-color: #dce1ef;
+}
+
+
+/* =====================================
+   ФІНАЛЬНЕ ВИПРАВЛЕННЯ СВІТЛОЇ ТЕМИ
+===================================== */
+
+html[data-telegram-theme="light"] body {
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .header h1,
+html[data-telegram-theme="light"] .card h2,
+html[data-telegram-theme="light"] .level-card h2,
+html[data-telegram-theme="light"] .daily-card h2 {
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .card p,
+html[data-telegram-theme="light"] .card .description,
+html[data-telegram-theme="light"] .card #quest-text,
+html[data-telegram-theme="light"] .card #level-message,
+html[data-telegram-theme="light"] .card #daily-message,
+html[data-telegram-theme="light"] .card .daily-description,
+html[data-telegram-theme="light"] .card .timestamp {
+    color: #4c5470;
+}
+
+html[data-telegram-theme="light"] .level-label,
+html[data-telegram-theme="light"] .daily-label,
+html[data-telegram-theme="light"] .xp-info strong,
+html[data-telegram-theme="light"] .daily-reward {
+    color: #657600;
+}
+
+html[data-telegram-theme="light"] .tag {
+    color: #087c68;
+    background: #e5f8f3;
+}
+
+html[data-telegram-theme="light"] .robot-message {
+    color: #20212b;
+    background: #ffffff;
+}
+
+html[data-telegram-theme="light"] .robot-message p {
+    color: #4c5470;
+}
+
+html[data-telegram-theme="light"] .close-message {
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .botik-bubble {
+    color: #20212b;
+}
+
+html[data-telegram-theme="light"] .botik-bubble.botik {
+    background: #e3efff;
+    border-color: #a4caff;
+}
+
+html[data-telegram-theme="light"] .botik-bubble.user {
+    background: #d5edff;
+    border-color: #8bcaff;
+}
+
+.inventory-hint[hidden] {
+    display: none;
+}

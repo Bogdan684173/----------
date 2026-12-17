@@ -1,5 +1,6 @@
+
 // ==========================================
-// 1. ПІДКЛЮЧЕННЯ TELEGRAM
+// 1. ПІДКЛЮЧЕННЯ TELEGRAM ТА АДАПТАЦІЯ ТЕМИ
 // ==========================================
 
 const tg = window.Telegram?.WebApp;
@@ -9,6 +10,58 @@ if (tg) {
     tg.expand();
 }
 
+
+// ==========================================
+// АДАПТАЦІЯ КОЛЬОРІВ ПІД ТЕМУ TELEGRAM
+// ==========================================
+
+function applyTelegramTheme() {
+
+    if (!tg) return;
+
+    const theme = tg.colorScheme || "dark";
+    const themeParams = tg.themeParams || {};
+
+    // Визначаємо тему сторінки
+    document.documentElement.dataset.telegramTheme = theme;
+
+    // Отримуємо кольори Telegram
+    const bgColor = themeParams.bg_color ||
+        (theme === "light" ? "#f4f5fa" : "#1f1b2e");
+
+    const textColor = themeParams.text_color ||
+        (theme === "light" ? "#20212b" : "#ffffff");
+
+    // Передаємо кольори в CSS
+    document.documentElement.style.setProperty(
+        "--bg-color",
+        bgColor
+    );
+
+    document.documentElement.style.setProperty(
+        "--text-color",
+        textColor
+    );
+
+    // Оновлюємо колір браузерної панелі
+    const themeColor = document.querySelector(
+        'meta[name="theme-color"]'
+    );
+
+    if (themeColor) {
+        themeColor.setAttribute("content", bgColor);
+    }
+}
+
+
+// Застосовуємо тему під час запуску
+applyTelegramTheme();
+
+
+// Реагуємо на зміну теми Telegram
+if (tg) {
+    tg.onEvent("themeChanged", applyTelegramTheme);
+}
 
 // ==========================================
 // 2. ЕЛЕМЕНТИ РОБОТА
@@ -128,6 +181,7 @@ const sendQuestButton = document.getElementById("send-quest-button");
 
 const inventoryButton = document.getElementById("inventory-button");
 const inventoryList = document.getElementById("inventory-list");
+const inventoryHint = document.getElementById("inventory-hint");
 
 // Нова кнопка виконання завдання
 
@@ -269,6 +323,7 @@ let currentQuestCompleted = false;
 // ==========================================
 
 // Безпечна робота зі сховищем браузера
+
 let dailyRewardDateMemory = null;
 
 function getDailyRewardDate() {
@@ -804,7 +859,11 @@ if (inventoryButton && inventoryList) {
 
         });
 
-        console.log("Предмети наплічника:", currentInventory);
+        // Показуємо підказку перед відправленням
+
+        if (inventoryHint) {
+            inventoryHint.hidden = false;
+        }
 
         if (tg && tg.MainButton) {
 
@@ -814,15 +873,13 @@ if (inventoryButton && inventoryList) {
 
             tg.MainButton.show();
 
-        } else {
-
-            console.warn("Telegram MainButton недоступна!");
-
         }
 
     });
 
 }
+
+
 // ==========================================
 // 13. ВІДПРАВКА НАПЛІЧНИКА В БОТА
 // ==========================================
@@ -845,6 +902,7 @@ if (tg && tg.MainButton) {
     });
 
 }
+
 
 // ==========================================
 // 14. ЗАВАНТАЖЕННЯ ПІСЛЯ ПЕРЕЗАПУСКУ
