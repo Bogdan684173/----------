@@ -41,6 +41,28 @@ body {
     margin-bottom: 30px;
 }
 
+.progress-card {
+    border: 1px solid rgba(223, 255, 0, 0.55);
+    background: linear-gradient(
+        135deg,
+        rgba(18, 82, 94, 0.95),
+        rgba(24, 45, 120, 0.95)
+    );
+}
+
+.progress-card h2,
+.progress-card .description {
+    text-align: center;
+}
+
+.progress-player-button {
+    width: 100%;
+    background: linear-gradient(135deg, #dfff00, #55c95a);
+    color: #111144;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 22px rgba(223, 255, 0, 0.28);
+}
+
 .reset-card {
     border: 1px solid rgba(255, 118, 118, 0.55);
     background: linear-gradient(

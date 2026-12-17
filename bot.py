@@ -1226,6 +1226,30 @@ def handle_web_app_data(message):
             )
 
     # ======================================
+    # ПРОГРЕС ІЗ MINI APP
+    # ======================================
+
+    elif payload.get("type") == "progress":
+        record = get_or_create_user(users_data, message)
+        completed = record["completed_quests"]
+        stage, hint, next_goal = get_progress_stage(completed)
+
+        if next_goal == completed:
+            progress_text = "Шкала завершена!"
+        else:
+            progress_text = f"{completed} / {next_goal} завдань до наступного етапу"
+
+        bot.send_message(
+            message.chat.id,
+            f"📈 Прогрес {display_name(message.from_user)}\n\n"
+            f"Етап: {stage}\n"
+            f"Виконано завдань: {completed}\n"
+            f"Предметів у наборі: {len(record['inventory'])}\n"
+            f"{progress_text}\n"
+            f"{hint}",
+        )
+
+    # ======================================
     # ВИКОНАННЯ ЗАВДАННЯ З MINI APP
     # ======================================
 

@@ -1,1 +1,9 @@
-{}
+{
+  "7099478343": {
+    "first_name": "Бодька",
+    "state": "idle",
+    "completed_quests": 5,
+    "current_quest": null,
+    "inventory": []
+  }
+}

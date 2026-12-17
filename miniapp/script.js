@@ -188,6 +188,8 @@ const inventoryHint = document.getElementById("inventory-hint");
 const completeButton = document.getElementById("complete-button");
 const cancelQuestButton = document.getElementById("cancel-quest-button");
 const resetPlayerButton = document.getElementById("reset-player-button");
+const progressPlayerButton = document.getElementById("progress-player-button");
+const progressSummary = document.getElementById("progress-summary");
 
 // Елементи рівнів та XP
 
@@ -507,6 +509,11 @@ function updateLevel() {
         levelMessage.textContent = remainingText;
     }
 
+    if (progressSummary) {
+        progressSummary.textContent =
+            "Етап: " + progress.name +
+            " | Виконано завдань: " + completedQuestCount;
+    }
 }
 
 
@@ -881,6 +888,40 @@ if (cancelQuestButton) {
     });
 
 }
+
+
+if (progressPlayerButton) {
+
+    progressPlayerButton.addEventListener("click", function() {
+
+        updateLevel();
+
+        const progress = getQuestProgress();
+        let details =
+            "Етап: " + progress.name +
+            "\nВиконано завдань: " + completedQuestCount;
+
+        if (progress.nextGoal > completedQuestCount) {
+            details +=
+                "\nДо наступного етапу: " +
+                (progress.nextGoal - completedQuestCount) +
+                " завдання";
+        } else {
+            details += "\nВищий етап досягнуто";
+        }
+
+        alert("📈 Твій прогрес\n\n" + details);
+
+        if (tg && typeof tg.sendData === "function") {
+            tg.sendData(JSON.stringify({
+                type: "progress"
+            }));
+        }
+
+    });
+
+}
+
 
 if (resetPlayerButton) {
 
