@@ -314,6 +314,7 @@ const inventoryItemsPool = [
 ];
 
 let totalXP = 0;
+let completedQuestCount = 0;
 
 let currentQuest = null;
 
@@ -355,6 +356,7 @@ function saveProgress() {
 
         inventory: inventory,
         totalXP: totalXP,
+        completedQuestCount: completedQuestCount,
 
         currentQuestIndex: currentQuest
             ? quests.indexOf(currentQuest)
@@ -411,6 +413,15 @@ function loadProgress() {
         }
 
         if (
+            Number.isInteger(progress.completedQuestCount) &&
+            progress.completedQuestCount >= 0
+        ) {
+
+            completedQuestCount = progress.completedQuestCount;
+
+        }
+
+        if (
             Number.isInteger(progress.currentQuestIndex) &&
             progress.currentQuestIndex >= 0 &&
             progress.currentQuestIndex < quests.length
@@ -436,69 +447,64 @@ function loadProgress() {
 // 7. СИСТЕМА РІВНІВ
 // ==========================================
 
-function getLevelName(level) {
-
-    if (level === 1) {
-
-        return "Учень";
-
+function getQuestProgress() {
+    if (completedQuestCount === 0) {
+        return { name: "Новачок", nextGoal: 1 };
     }
-
-    if (level >= 2 && level <= 4) {
-
-        return "Практикант";
-
+    if (completedQuestCount === 1) {
+        return { name: "Початківець", nextGoal: 2 };
     }
-
-    return "Експерт";
-
+    if (completedQuestCount <= 4) {
+        return { name: "Дослідник", nextGoal: 5 };
+    }
+    if (completedQuestCount <= 9) {
+        return { name: "Практикант", nextGoal: 10 };
+    }
+    return { name: "Профі-провідник", nextGoal: completedQuestCount };
 }
 
 
 function updateLevel() {
+    const progress = getQuestProgress();
+    let progressPercent = 100;
+    let progressText = "Шкала завершена!";
+    let remainingText = "Вищий етап досягнуто";
 
-    // Визначаємо поточний рівень
-
-    const level = Math.floor(totalXP / 100) + 1;
-
-    // XP всередині поточного рівня
-
-    const xpInLevel = totalXP % 100;
+    if (progress.nextGoal > completedQuestCount) {
+        progressPercent =
+            progress.nextGoal === 0
+                ? 0
+                : (completedQuestCount / progress.nextGoal) * 100;
+        progressText =
+            completedQuestCount + " / " + progress.nextGoal + " виконаних завдань";
+        remainingText =
+            "До наступного етапу: " +
+            (progress.nextGoal - completedQuestCount) +
+            " завдання";
+    }
 
     // Оновлюємо напис рівня
 
     if (levelNumber) {
-
-        levelNumber.textContent =
-            "Рівень " + level + " — " + getLevelName(level);
-
+        levelNumber.textContent = progress.name;
     }
 
     // Оновлюємо кількість досвіду
 
     if (xpText) {
-
-        xpText.textContent = xpInLevel + " / 100 XP";
-
+        xpText.textContent = progressText;
     }
 
     // Оновлюємо шкалу прогресу
 
     if (xpProgress) {
-
-        xpProgress.style.width = xpInLevel + "%";
-
+        xpProgress.style.width = progressPercent + "%";
     }
 
     // Повідомлення про наступний рівень
 
     if (levelMessage) {
-
-        levelMessage.textContent =
-            "До наступного рівня залишилося " +
-            (100 - xpInLevel) +
-            " XP";
-
+        levelMessage.textContent = remainingText;
     }
 
 }
@@ -789,6 +795,7 @@ function completeQuest() {
     );
 
     currentQuestCompleted = true;
+    completedQuestCount += 1;
 
     const profession = currentQuest.title;
 
@@ -822,6 +829,14 @@ function completeQuest() {
         completeButton.disabled = true;
 
     }
+
+    if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({
+            type: "complete"
+        }));
+    }
+
+    updateLevel();
 
     saveProgress();
 
@@ -878,6 +893,7 @@ if (resetPlayerButton) {
         inventory = [];
         currentInventory = [];
         totalXP = 0;
+        completedQuestCount = 0;
         currentQuest = null;
         currentQuestCompleted = false;
         dailyRewardDateMemory = null;

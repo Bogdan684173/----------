@@ -58,6 +58,7 @@ HELP_TEXT = (
     "/app — відкрити екран цього бота\n"
     "/quest — маленьке професійне завдання\n"
     "/cancel — скасувати поточне завдання\n"
+    "/progress — показати прогрес користувача\n"
     "/reset — стерти всі дані про гравця\n"
     "/inventory — три сильні сторони з твого набору\n"
     "/advice — коротка підтримка щодо вибору справи\n"
@@ -1112,6 +1113,43 @@ def handle_reset(message):
     )
 
 
+def get_progress_stage(completed_quests):
+    if completed_quests <= 0:
+        return "Новачок", "Зроби перше завдання", 1
+    if completed_quests == 1:
+        return "Початківець", "Ще 1 завдання до наступного етапу", 2
+    if completed_quests <= 4:
+        return "Дослідник", "Наступний етап: 5 завдань", 5
+    if completed_quests <= 9:
+        return "Практикант", "Наступний етап: 10 завдань", 10
+    return "Профі-провідник", "Вищий етап досягнуто", completed_quests
+
+
+@bot.message_handler(commands=["progress"])
+def handle_progress(message):
+    record = get_or_create_user(users_data, message)
+    save_users_data(users_data)
+
+    completed = record["completed_quests"]
+    stage, hint, next_goal = get_progress_stage(completed)
+    inventory_count = len(record["inventory"])
+
+    if next_goal == completed:
+        progress_text = "Шкала завершена!"
+    else:
+        progress_text = f"{completed} / {next_goal} завдань до наступного етапу"
+
+    bot.send_message(
+        message.chat.id,
+        f"📈 Прогрес {display_name(message.from_user)}\n\n"
+        f"Етап: {stage}\n"
+        f"Виконано завдань: {completed}\n"
+        f"Предметів у наборі: {inventory_count}\n"
+        f"{progress_text}\n"
+        f"{hint}",
+    )
+
+
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
@@ -1186,6 +1224,22 @@ def handle_web_app_data(message):
                 message.chat.id,
                 f"{display_name(message.from_user)}, зараз немає завдання для скасування.",
             )
+
+    # ======================================
+    # ВИКОНАННЯ ЗАВДАННЯ З MINI APP
+    # ======================================
+
+    elif payload.get("type") == "complete":
+        record = get_or_create_user(users_data, message)
+        record["completed_quests"] += 1
+        record["current_quest"] = None
+        record["state"] = "idle"
+        save_users_data(users_data)
+        bot.send_message(
+            message.chat.id,
+            f"{display_name(message.from_user)}, квест виконано та зараховано!\n"
+            f"Всього виконано завдань: {record['completed_quests']}.",
+        )
 
     # ======================================
     # ПОВНЕ СКИДАННЯ ПРОФІЛЮ
