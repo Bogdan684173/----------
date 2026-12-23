@@ -1,3 +1,5 @@
 config.py
-
 pycache/
+.env
+*.json.tmp
+__pycache__/

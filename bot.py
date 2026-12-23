@@ -11,7 +11,8 @@ from telebot import types
 from config import BOT_TOKEN, MINIAPP_URL
 
 
-USERS_DATA_FILE = "users_data.json"
+BASE_DIR = Path(__file__).resolve().parent
+USERS_DATA_FILE = BASE_DIR / "users_data.json"
 
 # Сесійний лічильник спроб: навмисно не зберігається у users_data.json.
 riddle_attempts = {}
@@ -19,15 +20,20 @@ riddle_attempts = {}
 
 def load_users_data():
     try:
-        with open(USERS_DATA_FILE, "r", encoding="utf-8") as file:
-            return json.load(file)
-    except FileNotFoundError:
+        with USERS_DATA_FILE.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+        return data if isinstance(data, dict) else {}
+    except (FileNotFoundError, json.JSONDecodeError, OSError) as error:
+        if isinstance(error, json.JSONDecodeError):
+            print(f"Попередження: users_data.json пошкоджено, використано порожню базу: {error}")
         return {}
 
 
 def save_users_data(users_data):
-    with open(USERS_DATA_FILE, "w", encoding="utf-8") as file:
+    temporary_file = USERS_DATA_FILE.with_suffix(".json.tmp")
+    with temporary_file.open("w", encoding="utf-8") as file:
         json.dump(users_data, file, ensure_ascii=False, indent=2)
+    temporary_file.replace(USERS_DATA_FILE)
 
 
 users_data = load_users_data()
@@ -1652,5 +1658,19 @@ def handle_free_text(message):
 
 
 if __name__ == "__main__":
+    if not BOT_TOKEN:
+        raise RuntimeError(
+            "Не задано BOT_TOKEN. Додай токен у змінну середовища "
+            "або у локальний файл .env."
+        )
+
+    if not MINIAPP_URL.startswith(("https://", "http://")):
+        raise RuntimeError("MINIAPP_URL має бути повною HTTP(S)-адресою.")
+
     print("Бот успішно запущений і слухає повідомлення...")
-    bot.polling()
+    bot.infinity_polling(
+        timeout=30,
+        long_polling_timeout=30,
+        none_stop=True,
+        allowed_updates=["message"],
+    )
