@@ -13,6 +13,9 @@ from config import BOT_TOKEN, MINIAPP_URL
 
 USERS_DATA_FILE = "users_data.json"
 
+# Сесійний лічильник спроб: навмисно не зберігається у users_data.json.
+riddle_attempts = {}
+
 
 def load_users_data():
     try:
@@ -38,6 +41,8 @@ def get_or_create_user(users_data, message):
             "state": "idle",
             "completed_quests": 0,
             "current_quest": None,
+            "current_riddle": None,
+            "solved_riddles": 0,
             "inventory": [],
         }
     else:
@@ -46,6 +51,8 @@ def get_or_create_user(users_data, message):
         record.setdefault("state", "idle")
         record.setdefault("completed_quests", 0)
         record.setdefault("current_quest", None)
+        record.setdefault("current_riddle", None)
+        record.setdefault("solved_riddles", 0)
         record.setdefault("inventory", [])
     return users_data[user_id]
 
@@ -75,11 +82,26 @@ def display_name(user):
     return name or "друже"
 
 RIDDLES = [
-    "Хто лікує людей, ставить діагнози та допомагає одужати? (Лікар)",
-    "Хто створює програми, пише код і виправляє помилки? (Програміст)",
-    "Хто проєктує будинки та створює креслення? (Архітектор)",
-    "Хто навчає дітей, пояснює складні теми та перевіряє знання? (Учитель)",
-    "Хто готує страви та перетворює продукти на кулінарні шедеври? (Кухар)",
+    {
+        "question": "Хто лікує людей, ставить діагнози та допомагає одужати?",
+        "answer": "лікар",
+    },
+    {
+        "question": "Хто створює програми, пише код і виправляє помилки?",
+        "answer": "програміст",
+    },
+    {
+        "question": "Хто проєктує будинки та створює креслення?",
+        "answer": "архітектор",
+    },
+    {
+        "question": "Хто навчає дітей, пояснює складні теми та перевіряє знання?",
+        "answer": "учитель",
+    },
+    {
+        "question": "Хто готує страви та перетворює продукти на кулінарні шедеври?",
+        "answer": "кухар",
+    },
 ]
 
 
@@ -1040,11 +1062,23 @@ def help_text(name):
 
 @bot.message_handler(commands=["riddle"])
 def handle_riddle(message):
+    record = get_or_create_user(users_data, message)
+    user_id = str(message.from_user.id)
+
+    # Кожна нова загадка починається з нуля спроб.
+    riddle_attempts[user_id] = 0
+
     riddle = random.choice(RIDDLES)
+
+    # Зберігаємо загадку та стан, щоб відповідь можна було дати
+    # навіть після перезапуску бота.
+    record["current_riddle"] = riddle
+    record["state"] = "waiting_for_riddle_answer"
+    save_users_data(users_data)
 
     bot.send_message(
         message.chat.id,
-        f"🧠 Загадка професіонала:\n\n{riddle}"
+        f"🧠 Загадка професіонала:\n\n{riddle['question']}"
     )
 
 
@@ -1125,13 +1159,23 @@ def get_progress_stage(completed_quests):
     return "Профі-провідник", "Вищий етап досягнуто", completed_quests
 
 
+def get_guide_title(completed_quests):
+    if completed_quests <= 1:
+        return "Новачок квесту"
+    elif completed_quests <= 4:
+        return "Досвідчений мандрівник"
+    return "Легенда серед провідників"
+
+
 @bot.message_handler(commands=["progress"])
 def handle_progress(message):
     record = get_or_create_user(users_data, message)
     save_users_data(users_data)
 
     completed = record["completed_quests"]
+    solved_riddles = record["solved_riddles"]
     stage, hint, next_goal = get_progress_stage(completed)
+    guide_title = get_guide_title(completed)
     inventory_count = len(record["inventory"])
 
     if next_goal == completed:
@@ -1142,8 +1186,10 @@ def handle_progress(message):
     bot.send_message(
         message.chat.id,
         f"📈 Прогрес {display_name(message.from_user)}\n\n"
+        f"🏅 Звання: {guide_title}\n"
         f"Етап: {stage}\n"
         f"Виконано завдань: {completed}\n"
+        f"🧠 Розгадано загадок: {solved_riddles}\n"
         f"Предметів у наборі: {inventory_count}\n"
         f"{progress_text}\n"
         f"{hint}",
@@ -1506,6 +1552,44 @@ def handle_gift(message):
 @bot.message_handler(func=lambda message: True)
 def handle_free_text(message):
     record = get_or_create_user(users_data, message)
+
+    # Спочатку перевіряємо відповідь на загадку.
+    if (
+        record["state"] == "waiting_for_riddle_answer"
+        and record["current_riddle"] is not None
+    ):
+        user_id = str(message.from_user.id)
+
+        # Після перезапуску бота лічильник починається з нуля.
+        if user_id not in riddle_attempts:
+            riddle_attempts[user_id] = 0
+
+        user_answer = (message.text or "").strip().lower()
+        correct_answer = str(record["current_riddle"].get("answer", "")).strip().lower()
+
+        if user_answer == correct_answer:
+            attempt_number = riddle_attempts[user_id] + 1
+
+            record["solved_riddles"] += 1
+            record["current_riddle"] = None
+            record["state"] = "idle"
+            riddle_attempts.pop(user_id, None)
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                f"🎉 Вітаю, {display_name(message.from_user)}! "
+                f"Ти вгадав загадку з {attempt_number}-ї спроби!\n"
+                f"Усього розгаданих загадок: {record['solved_riddles']}."
+            )
+        else:
+            # Кожна неправильна відповідь збільшує сесійний лічильник.
+            riddle_attempts[user_id] += 1
+            bot.send_message(
+                message.chat.id,
+                "Не зовсім так! Спробуй ще раз або подумай уважніше!"
+            )
+        return
+
     if record["state"] == "waiting_for_report" and record["current_quest"] is not None:
         record["completed_quests"] += 1
         record["current_quest"] = None

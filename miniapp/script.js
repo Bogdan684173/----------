@@ -521,6 +521,10 @@ function updateLevel() {
 // 8. ДОДАВАННЯ ДОСВІДУ
 // ==========================================
 
+function getLevelName(level) {
+    return "Рівень " + level;
+}
+
 function addXP(amount) {
 
     const oldLevel = Math.floor(totalXP / 100) + 1;
@@ -1035,6 +1039,11 @@ if (tg && tg.MainButton) {
     tg.MainButton.onClick(function() {
 
         if (currentInventory.length === 0) {
+            return;
+        }
+
+        if (typeof tg.sendData !== "function") {
+            alert("Не вдалося надіслати спорядження. Відкрий Mini App через Telegram.");
             return;
         }
 
